@@ -12,9 +12,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('task_crop_weekly_plans', function (Blueprint $table) {
-            $table->unsignedTinyInteger('status')->default(1)->change();
-        });
+        // Postgres no convierte boolean -> smallint sin USING, y Schema::change() no lo genera
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status DROP DEFAULT');
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status TYPE smallint USING status::integer');
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status SET DEFAULT 1');
+        } else {
+            Schema::table('task_crop_weekly_plans', function (Blueprint $table) {
+                $table->unsignedTinyInteger('status')->default(1)->change();
+            });
+        }
 
         // El cierre ya no calcula los pagos: 3 pasa a significar "cerrada, pendiente
         // de calculo" y 4 "calculada". Las tareas que ya generaron pagos se marcan
@@ -36,8 +43,14 @@ return new class extends Migration
     {
         DB::table('task_crop_weekly_plans')->where('status', 4)->update(['status' => 3]);
 
-        Schema::table('task_crop_weekly_plans', function (Blueprint $table) {
-            $table->boolean('status')->default(1)->change();
-        });
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status DROP DEFAULT');
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status TYPE boolean USING (status::integer <> 0)');
+            DB::statement('ALTER TABLE task_crop_weekly_plans ALTER COLUMN status SET DEFAULT true');
+        } else {
+            Schema::table('task_crop_weekly_plans', function (Blueprint $table) {
+                $table->boolean('status')->default(1)->change();
+            });
+        }
     }
 };

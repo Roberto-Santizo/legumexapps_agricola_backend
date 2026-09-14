@@ -26,8 +26,8 @@ class WeeklyPlan extends Model
 
     public function getExtraordinaryBudget(): array
     {
-        $total_budget_ext = $this->tasks()->where('extraordinary', 1)->get()->sum('budget');
-        $used_budget_ext  = $this->getFinishedTasks()->where('extraordinary', 1)->get()->sum('budget');
+        $total_budget_ext = $this->tasks()->where('extraordinary', true)->get()->sum('budget');
+        $used_budget_ext  = $this->getFinishedTasks()->where('extraordinary', true)->get()->sum('budget');
 
         return [
             'total_budget_ext' => $total_budget_ext,

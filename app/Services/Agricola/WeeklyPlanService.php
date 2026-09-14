@@ -48,7 +48,7 @@ class WeeklyPlanService implements WeeklyPlanServiceInterface
         if($user->role == 'auxagricola'){
             $finca = $user->permissions()->first()->permission->name;
             $query->whereHas('finca', function($q) use($finca){
-                $q->where('name', 'LIKE', '%'.$finca.'%');
+                $q->whereLike('name', '%'.$finca.'%');
             });
         }
         

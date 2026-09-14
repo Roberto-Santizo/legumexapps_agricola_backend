@@ -18,6 +18,8 @@ class Cdp extends Model
         return [
             'start_date' => 'datetime',
             'end_date' => 'datetime',
+            // Columna boolean: se expone como 0/1 (contrato con el frontend) sin importar el motor de BD
+            'status' => 'integer',
         ];
     }
 

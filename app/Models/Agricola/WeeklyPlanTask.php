@@ -14,7 +14,11 @@ class WeeklyPlanTask extends Model
     protected $casts = [
         'operation_date' => 'datetime',
         'start_date' => 'datetime',
-        'end_date' => 'datetime'
+        'end_date' => 'datetime',
+        // Columnas boolean: se exponen como 0/1 (contrato con el frontend) sin importar el motor de BD
+        'extraordinary' => 'integer',
+        'use_dron' => 'integer',
+        'prepared_insumos' => 'integer',
     ];
 
     //RELATIONS 

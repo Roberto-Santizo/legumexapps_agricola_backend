@@ -23,7 +23,8 @@ class TaskService implements TaskServiceInterface
         $query->orderBy('id', 'DESC');
 
         if($request && $request->query('task')){
-            $query->where('name', 'LIKE', '%'. $request->query('task') .'%');
+            // whereLike sin distinguir mayusculas: LIKE en MySQL, ILIKE en Postgres
+            $query->whereLike('name', '%'. $request->query('task') .'%');
         }
 
         if ($limit) {

@@ -24,7 +24,7 @@ class UserService implements UserServiceInterface
         $query = User::query();
 
         if ($request->query('username')) {
-            $query->where('username', 'LIKE', '%'.$request->query('username').'%');
+            $query->whereLike('username', '%'.$request->query('username').'%');
         }
 
         if ($limit) {
