@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\LoteServiceInterface;
 use App\Models\Agricola\Lote;
+use Illuminate\Http\Request;
 use Override;
 
 class LoteService implements LoteServiceInterface
@@ -15,11 +17,13 @@ class LoteService implements LoteServiceInterface
         return $lote;
     }
 
-    public function getLotes(?string $limit)
+    public function getLotes(?string $limit, ?Request $request = null)
     {
         $query = Lote::query();
         $query->orderBy('id', 'DESC');
         
+        QueryFilter::apply($query, $request, like: ['name'], exact: ['finca_id']);
+
         if ($limit) {
             return $query->paginate($limit);
         }

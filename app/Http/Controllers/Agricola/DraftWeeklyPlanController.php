@@ -20,7 +20,7 @@ class DraftWeeklyPlanController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $result = $service->getDraftWeeklyPlans($limit);
+            $result = $service->getDraftWeeklyPlans($limit, $request);
             $data = $limit ? new PaginatedDraftWeeklyPlansResource($result) : DraftWeeklyPlanResource::collection($result);
 
             return ResponseHandler::success($data, 'Drafts Obtenidos Correctamente', 200);

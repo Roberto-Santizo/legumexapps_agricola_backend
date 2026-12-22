@@ -20,7 +20,7 @@ class LoteController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $lotes = $service->getLotes($limit);
+            $lotes = $service->getLotes($limit, $request);
 
             $data = $limit ? new PaginatedLotesResource($lotes) : LoteResource::collection($lotes);
 

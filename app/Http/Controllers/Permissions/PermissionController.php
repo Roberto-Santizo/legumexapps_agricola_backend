@@ -20,7 +20,7 @@ class PermissionController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $permissions = $service->getPermissions($limit);
+            $permissions = $service->getPermissions($limit, $request);
 
             $data = $limit ? new PaginatedPermissionsResource($permissions) : PermissionsResource::collection($permissions);
 

@@ -3,6 +3,7 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Imports\Agricola\TasksImport;
 use App\Interfaces\Agricola\TaskServiceInterface;
 use App\Models\Agricola\Task;
@@ -17,7 +18,7 @@ class TaskService implements TaskServiceInterface
         return Task::create($data);
     }
 
-    public function getTasks(?string $limit, ?Request $request)
+    public function getTasks(?string $limit, ?Request $request = null)
     {
         $query = Task::query();
         $query->orderBy('id', 'DESC');
@@ -26,6 +27,8 @@ class TaskService implements TaskServiceInterface
             // whereLike sin distinguir mayusculas: LIKE en MySQL, ILIKE en Postgres
             $query->whereLike('name', '%'. $request->query('task') .'%');
         }
+
+        QueryFilter::apply($query, $request, like: ['name', 'code']);
 
         if ($limit) {
             return $query->paginate($limit);

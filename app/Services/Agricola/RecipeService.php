@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\RecipeServiceInterface;
 use App\Models\Agricola\Recipe;
+use Illuminate\Http\Request;
 
 class RecipeService implements RecipeServiceInterface
 {
@@ -14,10 +16,12 @@ class RecipeService implements RecipeServiceInterface
         return $recipe;
     }
 
-    public function getRecipes(?string $limit)
+    public function getRecipes(?string $limit, ?Request $request = null)
     {
         $query = Recipe::query();
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['name']);
 
         if ($limit) {
             return $query->paginate($limit);

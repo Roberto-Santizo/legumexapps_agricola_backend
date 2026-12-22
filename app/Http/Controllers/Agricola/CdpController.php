@@ -22,7 +22,7 @@ class CdpController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $cdps = $service->getCdps($limit);
+            $cdps = $service->getCdps($limit, $request);
 
             $data = $limit ? new PaginatedCdpsResource($cdps) : CdpResource::collection($cdps);
 

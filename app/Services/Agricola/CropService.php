@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\CropServiceInterface;
 use App\Models\Agricola\Crop;
+use Illuminate\Http\Request;
 
 class CropService implements CropServiceInterface
 {
@@ -14,10 +16,12 @@ class CropService implements CropServiceInterface
         return $crop;
     }
 
-    public function getCrops(?string $limit)
+    public function getCrops(?string $limit, ?Request $request = null)
     {
         $query = Crop::query();
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['name', 'code']);
 
         if ($limit) {
             return $query->paginate($limit);

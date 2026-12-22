@@ -21,7 +21,7 @@ class CropController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $crops = $service->getCrops($limit);
+            $crops = $service->getCrops($limit, $request);
 
             $data = $limit ? new PaginatedCropsResource($crops) : CropResource::collection($crops);
 

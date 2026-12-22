@@ -5,8 +5,10 @@ namespace App\Services\Agricola;
 use App\Errors\BadRequestError;
 use App\Errors\NotAcceptable;
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\CdpServiceInterface;
 use App\Models\Agricola\Cdp;
+use Illuminate\Http\Request;
 use Override;
 
 class CdpService implements CdpServiceInterface
@@ -17,12 +19,20 @@ class CdpService implements CdpServiceInterface
         return $cdp;
     }
 
-    public function getCdps(?string $limit)
+    public function getCdps(?string $limit, ?Request $request = null)
     {
         $query = Cdp::query();
         
         $query->with(['lote', 'crop', 'recipe']);
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['name'], exact: ['lote_id', 'crop_id', 'recipe_id', 'status']);
+
+        // La finca no es columna del CDP: se filtra a traves del lote
+        $fincaId = QueryFilter::value($request, 'finca_id');
+        if ($fincaId !== null) {
+            $query->whereHas('lote', fn ($q) => $q->where('finca_id', $fincaId));
+        }
 
         if ($limit) {
             return $query->paginate($limit);

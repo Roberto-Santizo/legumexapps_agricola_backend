@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\SupplyServiceInterface;
 use App\Models\Agricola\Supply;
+use Illuminate\Http\Request;
 use Override;
 
 class SupplyService implements SupplyServiceInterface
@@ -17,10 +19,12 @@ class SupplyService implements SupplyServiceInterface
     }
 
     #[Override]
-    public function getSupplies(?string $limit)
+    public function getSupplies(?string $limit, ?Request $request = null)
     {
         $query = Supply::query();
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['name', 'code', 'measure']);
 
         if ($limit) return $query->paginate($limit);
 

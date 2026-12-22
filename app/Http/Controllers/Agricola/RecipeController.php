@@ -20,7 +20,7 @@ class RecipeController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $recipes = $service->getRecipes($limit);
+            $recipes = $service->getRecipes($limit, $request);
             $data = $limit ? new PaginatedRecipesResource($recipes) : RecipeResource::collection($recipes);
 
             return ResponseHandler::success($data, 'Recetas Obtenidas Correctamente', 200);

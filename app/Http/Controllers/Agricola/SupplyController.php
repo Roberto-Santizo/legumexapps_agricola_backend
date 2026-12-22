@@ -20,7 +20,7 @@ class SupplyController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $supplies = $service->getSupplies($limit);
+            $supplies = $service->getSupplies($limit, $request);
 
             $data = $limit ? new PaginatedSuppliesResource($supplies) : SupplyResource::collection($supplies);
 

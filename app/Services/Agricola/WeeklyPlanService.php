@@ -4,12 +4,14 @@ namespace App\Services\Agricola;
 
 use App\Errors\BadRequestError;
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Imports\Agricola\WeeklyPlanTasksImport;
 use App\Interfaces\Agricola\CdpServiceInterface;
 use App\Interfaces\Agricola\SupplyServiceInterface;
 use App\Interfaces\Agricola\TaskServiceInterface;
 use App\Interfaces\Agricola\WeeklyPlanServiceInterface;
 use App\Models\Agricola\WeeklyPlan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Override;
@@ -41,7 +43,7 @@ class WeeklyPlanService implements WeeklyPlanServiceInterface
     }
 
     #[Override]
-    public function getWeeklyPlans(?string $limit, mixed $user)
+    public function getWeeklyPlans(?string $limit, mixed $user, ?Request $request = null)
     {
         $query = WeeklyPlan::query();
         
@@ -53,6 +55,8 @@ class WeeklyPlanService implements WeeklyPlanServiceInterface
         }
         
         $query->orderBy('created_at', 'DESC');
+        QueryFilter::apply($query, $request, exact: ['week', 'year', 'finca_id']);
+
         if ($limit) return $query->paginate($limit);
 
         return $query->get();

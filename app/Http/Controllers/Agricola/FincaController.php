@@ -21,7 +21,7 @@ class FincaController extends Controller
         try {
             $limit = $request->query('limit');
 
-            $data = $service->getFincas($limit);
+            $data = $service->getFincas($limit, $request);
 
             $data = $limit ? new PaginatedFincasResource($data) : FincaResource::collection($data);
 

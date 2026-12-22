@@ -4,10 +4,12 @@ namespace App\Services\Agricola;
 
 use App\Errors\BadRequestError;
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\FincaGroupServiceInterface;
 use App\Interfaces\Agricola\WeeklyPlanServiceInterface;
 use App\Models\Agricola\FincaGroup;
 use App\Models\Agricola\WeeklyPlan;
+use Illuminate\Http\Request;
 use Override;
 
 class FincaGroupService implements FincaGroupServiceInterface
@@ -20,10 +22,12 @@ class FincaGroupService implements FincaGroupServiceInterface
     }
 
     #[Override]
-    public function getGroups(?string $limit)
+    public function getGroups(?string $limit, ?Request $request = null)
     {
         $query = FincaGroup::query();
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['code'], exact: ['finca_id', 'lote_id']);
 
         if ($limit) return $query->paginate($limit);
 

@@ -3,8 +3,10 @@
 namespace App\Services\Permissions;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Permissions\PermissionServiceInterface;
 use App\Models\Permission;
+use Illuminate\Http\Request;
 use Override;
 
 class PermissionService implements PermissionServiceInterface
@@ -15,9 +17,11 @@ class PermissionService implements PermissionServiceInterface
         return $permission;
     }
 
-    public function getPermissions(?string $limit)
+    public function getPermissions(?string $limit, ?Request $request = null)
     {
         $query = Permission::query();
+
+        QueryFilter::apply($query, $request, like: ['name']);
 
         if($limit) return $query->paginate($limit);
 

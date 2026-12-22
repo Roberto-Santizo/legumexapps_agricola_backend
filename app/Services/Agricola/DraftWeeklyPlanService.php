@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\DraftWeeklyPlanServiceInterface;
 use App\Models\DraftWeeklyPlan;
+use Illuminate\Http\Request;
 use Override;
 
 class DraftWeeklyPlanService implements DraftWeeklyPlanServiceInterface
@@ -17,9 +19,11 @@ class DraftWeeklyPlanService implements DraftWeeklyPlanServiceInterface
     }
 
     #[Override]
-    public function getDraftWeeklyPlans(?string $limit)
+    public function getDraftWeeklyPlans(?string $limit, ?Request $request = null)
     {
         $query = DraftWeeklyPlan::query();
+
+        QueryFilter::apply($query, $request, exact: ['week', 'year', 'finca_id']);
 
         if($limit){
             return $query->paginate($limit);

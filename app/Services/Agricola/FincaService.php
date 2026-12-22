@@ -3,8 +3,10 @@
 namespace App\Services\Agricola;
 
 use App\Errors\NotFoundError;
+use App\Helpers\QueryFilter;
 use App\Interfaces\Agricola\FincaServiceInterface;
 use App\Models\Agricola\Finca;
+use Illuminate\Http\Request;
 use Override;
 
 class FincaService implements FincaServiceInterface
@@ -14,10 +16,12 @@ class FincaService implements FincaServiceInterface
         return Finca::create($data);
     }
 
-    public function getFincas(string | null $limit)
+    public function getFincas(string | null $limit, ?Request $request = null)
     {
         $query = Finca::query();
         $query->orderBy('id', 'DESC');
+
+        QueryFilter::apply($query, $request, like: ['name', 'code']);
 
         if ($limit) {
             return $query->paginate($limit);

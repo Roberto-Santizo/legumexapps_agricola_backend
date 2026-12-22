@@ -22,7 +22,7 @@ class FincaGroupController extends Controller
     {
         try {
             $limit = $request->query('limit');
-            $groups = $service->getGroups($limit);
+            $groups = $service->getGroups($limit, $request);
             $data = $limit ? new PaginatedFincaGroupsResource($groups) : FincaGroupResource::collection($groups);
 
             return ResponseHandler::success($data, 'Grupos Obtenidos Correctamente', 200);
